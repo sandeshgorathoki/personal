@@ -1,0 +1,111 @@
+{
+  "project_name": "Premium HD/Live Wallpaper App",
+  "theme": "Dual Theme (Dark Mode Default)",
+  "archetype": "Archetype 5: Luxury (Cinematic, Moody, Expensive)",
+  "core_principles": [
+    "Content is King: The UI must be almost invisible. Wallpapers are the hero.",
+    "Edge-to-Edge: Images should bleed to the edges of the screen where possible.",
+    "Glassmorphism: Use blur overlays instead of solid backgrounds for floating UI (nav bars, controls).",
+    "Frictionless: Quick download, quick favorite. No sign-ups."
+  ],
+  "typography": {
+    "headings": {
+      "family": "Outfit",
+      "weights": ["600", "800"],
+      "usage": "Headers, category titles. Banned: Inter, Roboto."
+    },
+    "body": {
+      "family": "Plus Jakarta Sans",
+      "weights": ["400", "500"],
+      "usage": "Subtitles, standard text."
+    },
+    "scale": {
+      "h1": "text-4xl (36px) tracking-tighter",
+      "h2": "text-2xl (24px) tracking-tight",
+      "h3": "text-xl (20px)",
+      "body": "text-base (16px)",
+      "caption": "text-sm (14px) tracking-wider uppercase"
+    }
+  },
+  "colors": {
+    "dark_mode": {
+      "background": "#050505",
+      "surface": "#121212",
+      "surface_glass": "rgba(18, 18, 18, 0.6)",
+      "text_primary": "#FFFFFF",
+      "text_secondary": "#A0A0A0",
+      "accent": "#FFFFFF",
+      "border": "rgba(255, 255, 255, 0.1)"
+    },
+    "light_mode": {
+      "background": "#FAFAFA",
+      "surface": "#FFFFFF",
+      "surface_glass": "rgba(255, 255, 255, 0.7)",
+      "text_primary": "#050505",
+      "text_secondary": "#666666",
+      "accent": "#000000",
+      "border": "rgba(0, 0, 0, 0.08)"
+    }
+  },
+  "layout_and_spacing": {
+    "screen_padding": "px-4",
+    "grid": {
+      "type": "Masonry for Photos, 2-column Grid for Live Wallpapers",
+      "gap": "gap-3 (12px)"
+    },
+    "category_pills": "Horizontal scroll, gap-2, px-4 padding on container",
+    "bottom_tab_bar": "Floating glassmorphic pill, bottom-6, mx-6"
+  },
+  "components": {
+    "category_chip": {
+      "inactive": "border border-border rounded-full px-5 py-2 bg-transparent",
+      "active": "bg-text_primary text-background rounded-full px-5 py-2",
+      "typography": "text-sm font-medium"
+    },
+    "wallpaper_card": {
+      "border_radius": "rounded-2xl (16px)",
+      "overflow": "hidden",
+      "loading_state": "Skeleton with shimmer effect (dark gray/light gray depending on theme)",
+      "overlay": "Subtle bottom gradient (black/0 to black/40) for author attribution if displayed"
+    },
+    "preview_screen": {
+      "layout": "Absolute full screen, edge-to-edge",
+      "controls": "Floating glassmorphic buttons (Download, Favorite, Share) layered over the image",
+      "interaction": "Single tap on screen toggles visibility of controls (hides UI for pure viewing)"
+    },
+    "buttons": {
+      "primary": "Glassmorphic blur circle (w-14 h-14) with high contrast icon for actions",
+      "secondary": "Text/Icon combo with transparent background"
+    }
+  },
+  "motion_and_interactions": {
+    "haptics": "MANDATORY. Trigger light haptic feedback on Category change, Favorite toggle, and Download start/success.",
+    "page_transition": "Fade or slight scale (avoid aggressive sliding).",
+    "image_load": "Fade-in duration 300ms. Use Expo Image blurhash for placeholder."
+  },
+  "media_and_assets": {
+    "icons": {
+      "library": "lucide-react-native",
+      "style": "Stroke width 1.5, sharp and minimal."
+    },
+    "image_urls": [
+      {
+        "category": "empty_state",
+        "url": "https://images.unsplash.com/photo-1710438399422-2fca27686bcd?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGRhcmslMjBtaW5pbWFsfGVufDB8fHx8MTc3OTU3NzI4NHww&ixlib=rb-4.1.0&q=85",
+        "description": "Abstract dark minimal background for empty states (Favorites screen)"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Use standard React Native (.js) and Expo Router structure.",
+    "For UI styling, use NativeWind (Tailwind for React Native) or standard StyleSheet mapped to the design guidelines.",
+    "Use 'expo-image' for advanced caching and blurhash support. Crucial for a wallpaper app.",
+    "Use '@shopify/flash-list' or a Masonry layout package optimized for React Native for smooth infinite scrolling.",
+    "Implement 'expo-haptics' on all major interactions (likes, downloads).",
+    "Use 'expo-blur' for the floating tab bar and floating action buttons on the preview screen.",
+    "Use 'expo-file-system' and 'expo-media-library' for downloading and saving images to the device gallery.",
+    "For Live Wallpapers, use 'expo-video' to loop Pexels video previews.",
+    "Ensure the theme toggle updates global state (use standard React Context or Zustand).",
+    "Include 'data-testid' on all interactive elements (e.g., 'data-testid=\"download-wallpaper-button\"')."
+  ]
+}
