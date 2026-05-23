@@ -12,6 +12,7 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       style={[styles.root, { backgroundColor: colors.background }]}
+      showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 140 }}
     >
       <View style={styles.header}>

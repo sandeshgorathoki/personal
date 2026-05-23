@@ -13,10 +13,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { BlurView } from "expo-blur";
-import { X, Download, Heart, ExternalLink } from "lucide-react-native";
+import { X, Download, Heart, ExternalLink, Wand2 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import * as FileSystem from "expo-file-system/legacy";
 import * as MediaLibrary from "expo-media-library";
+import * as Sharing from "expo-sharing";
 
 import { useTheme } from "@/src/theme/ThemeProvider";
 import { useFavorites } from "@/src/favorites/FavoritesProvider";
@@ -92,12 +93,8 @@ export default function PreviewVideoScreen() {
         return;
       }
 
-      const ext = url.split("?")[0].split(".").pop() || "mp4";
-      const target = `${FileSystem.cacheDirectory}live-wallpaper-${id}.${ext}`;
-      const dl = await FileSystem.downloadAsync(url, target);
-      if (dl.status !== 200) throw new Error(`HTTP ${dl.status}`);
-
-      const asset = await MediaLibrary.createAssetAsync(dl.uri);
+      const localUri = await downloadToCache();
+      const asset = await MediaLibrary.createAssetAsync(localUri);
       try {
         await MediaLibrary.createAlbumAsync("Walls", asset, false);
       } catch {}
@@ -180,13 +177,18 @@ export default function PreviewVideoScreen() {
               }
             />
             <ActionButton
+              testID="apply-wallpaper-video-btn"
+              onPress={onApplyWallpaper}
+              tint={tintLight}
+              icon={applying ? <ActivityIndicator color="#fff" /> : <Wand2 size={26} color="#fff" strokeWidth={1.8} />}
+              big
+            />
+            <ActionButton
               testID="download-video-btn"
               onPress={onDownload}
               tint={tintLight}
               icon={downloading ? <ActivityIndicator color="#fff" /> : <Download size={24} color="#fff" strokeWidth={1.8} />}
-              big
             />
-            <View style={styles.actionSpacer} />
           </View>
         </>
       ) : null}

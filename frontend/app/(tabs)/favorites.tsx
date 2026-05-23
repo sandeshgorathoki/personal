@@ -131,6 +131,7 @@ export default function FavoritesScreen() {
             renderItem={renderItem}
             keyExtractor={(item, idx) => `${item.mediaType}-${item.mediaId}-${idx}`}
             numColumns={COLS}
+            showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: SIDE_PAD, paddingBottom: 120 }}
           />
         </View>

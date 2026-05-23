@@ -13,10 +13,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { BlurView } from "expo-blur";
-import { X, Download, Heart, ExternalLink } from "lucide-react-native";
+import { X, Download, Heart, ExternalLink, Wand2 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import * as FileSystem from "expo-file-system/legacy";
 import * as MediaLibrary from "expo-media-library";
+import * as Sharing from "expo-sharing";
 
 import { useTheme } from "@/src/theme/ThemeProvider";
 import { useFavorites } from "@/src/favorites/FavoritesProvider";
@@ -42,6 +43,7 @@ export default function PreviewScreen() {
 
   const [showUI, setShowUI] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [applying, setApplying] = useState(false);
 
   const id = String(params.id);
   const url = String(params.url);
@@ -50,6 +52,45 @@ export default function PreviewScreen() {
   const pageUrl = String(params.pageUrl || "");
 
   const favored = isFav(id, "photo");
+
+  const downloadToCache = async (): Promise<string> => {
+    const ext = url.split("?")[0].split(".").pop() || "jpg";
+    const target = `${FileSystem.cacheDirectory}wallpaper-${id}.${ext}`;
+    const dl = await FileSystem.downloadAsync(url, target);
+    if (dl.status !== 200) throw new Error(`HTTP ${dl.status}`);
+    return dl.uri;
+  };
+
+  const onApplyWallpaper = async () => {
+    if (applying) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setApplying(true);
+    try {
+      const available = await Sharing.isAvailableAsync();
+      if (!available) {
+        Alert.alert(
+          "Not supported",
+          "Sharing is not available on this device. Try downloading the image and setting it as wallpaper from your Photos app."
+        );
+        return;
+      }
+      const localUri = await downloadToCache();
+      // The native share sheet exposes "Use as wallpaper" / "Set as wallpaper"
+      // on both Android (via Google Photos / Files / Gallery) and on iOS users
+      // can save then long-press from Photos. This is the cleanest cross-platform path.
+      await Sharing.shareAsync(localUri, {
+        mimeType: "image/jpeg",
+        dialogTitle: "Set as wallpaper",
+        UTI: "public.jpeg",
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (e: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      Alert.alert("Couldn't apply", e?.message || "Please try again.");
+    } finally {
+      setApplying(false);
+    }
+  };
 
   const onToggleFav = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -91,12 +132,8 @@ export default function PreviewScreen() {
         return;
       }
 
-      const ext = url.split("?")[0].split(".").pop() || "jpg";
-      const target = `${FileSystem.cacheDirectory}wallpaper-${id}.${ext}`;
-      const dl = await FileSystem.downloadAsync(url, target);
-      if (dl.status !== 200) throw new Error(`HTTP ${dl.status}`);
-
-      const asset = await MediaLibrary.createAssetAsync(dl.uri);
+      const localUri = await downloadToCache();
+      const asset = await MediaLibrary.createAssetAsync(localUri);
       try {
         await MediaLibrary.createAlbumAsync("Walls", asset, false);
       } catch {
@@ -176,6 +213,19 @@ export default function PreviewScreen() {
               icon={<Heart size={24} color={favored ? "#ff3b6b" : "#fff"} fill={favored ? "#ff3b6b" : "transparent"} strokeWidth={1.8} />}
             />
             <ActionButton
+              testID="apply-wallpaper-btn"
+              onPress={onApplyWallpaper}
+              tint={tintLight}
+              icon={
+                applying ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Wand2 size={26} color="#fff" strokeWidth={1.8} />
+                )
+              }
+              big
+            />
+            <ActionButton
               testID="download-btn"
               onPress={onDownload}
               tint={tintLight}
@@ -186,9 +236,7 @@ export default function PreviewScreen() {
                   <Download size={24} color="#fff" strokeWidth={1.8} />
                 )
               }
-              big
             />
-            <View style={styles.actionSpacer} />
           </View>
         </>
       ) : null}

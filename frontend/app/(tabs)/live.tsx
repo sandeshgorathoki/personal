@@ -187,6 +187,7 @@ export default function LiveScreen() {
             renderItem={renderItem}
             keyExtractor={(item, idx) => `${item.id}-${idx}`}
             numColumns={COLS}
+            showsVerticalScrollIndicator={false}
             contentContainerStyle={{
               paddingHorizontal: SIDE_PAD,
               paddingBottom: 120,
