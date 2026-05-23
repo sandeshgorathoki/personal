@@ -1,27 +1,66 @@
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useFonts as useOutfit, Outfit_600SemiBold, Outfit_800ExtraBold } from "@expo-google-fonts/outfit";
+import {
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+} from "@expo-google-fonts/plus-jakarta-sans";
 
 import { useIconFonts } from "@/src/hooks/use-icon-fonts";
+import { ThemeProvider, useTheme } from "@/src/theme/ThemeProvider";
+import { FavoritesProvider } from "@/src/favorites/FavoritesProvider";
 
-// Keep the native splash visible from cold start until icon fonts register.
-// Required because @expo/vector-icons' componentDidMount fallback fires
-// Font.loadAsync against a broken vendor path if any <Icon> mounts before
-// the family is registered — which throws on Android Expo Go.
 SplashScreen.preventAutoHideAsync();
 
+function RootStack() {
+  const { name } = useTheme();
+  return (
+    <>
+      <StatusBar style={name === "dark" ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="preview"
+          options={{ presentation: "modal", animation: "fade" }}
+        />
+        <Stack.Screen
+          name="preview-video"
+          options={{ presentation: "modal", animation: "fade" }}
+        />
+      </Stack>
+    </>
+  );
+}
+
 export default function RootLayout() {
-  const [loaded, error] = useIconFonts();
+  const [iconsLoaded, iconsError] = useIconFonts();
+  const [appFontsLoaded] = useOutfit({
+    Outfit_600SemiBold,
+    Outfit_800ExtraBold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+  });
+
+  const ready = (iconsLoaded || !!iconsError) && appFontsLoaded;
 
   useEffect(() => {
-    if (loaded || error) {
+    if (ready) {
       SplashScreen.hideAsync();
     }
-  }, [loaded, error]);
+  }, [ready]);
 
-  // If the CDN is unreachable we fall through on error rather than wedging
-  // the app — icons will tofu, but the app still boots.
-  if (!loaded && !error) return null;
+  if (!ready) return null;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider>
+        <FavoritesProvider>
+          <RootStack />
+        </FavoritesProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
+  );
 }
