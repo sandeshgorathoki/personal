@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Switch, TouchableOpacity, Linking, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Moon, Sun, Info, Image as ImgIcon, Github } from "lucide-react-native";
+import { Moon, Sun, Info, Image as ImgIcon, Tag } from "lucide-react-native";
 
 import { useTheme } from "@/src/theme/ThemeProvider";
 
@@ -92,7 +92,7 @@ export default function SettingsScreen() {
 
         <View style={styles.rowInner}>
           <View style={[styles.iconBubble, { backgroundColor: colors.background }]}>
-            <Github size={18} color={colors.textPrimary} strokeWidth={1.8} />
+            <Tag size={18} color={colors.textPrimary} strokeWidth={1.8} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Version</Text>
